@@ -43,9 +43,7 @@ BORDER = "#E3E7EF"
 MAX_CELL = 80  # largo maximo de texto en una celda
 
 
-# ---------------------------------------------------------------
 # ayudas para convertir resultados a filas de tabla
-# ---------------------------------------------------------------
 def to_text(value):
     # convierte cualquier valor a texto para mostrarlo en la tabla
     if isinstance(value, datetime):
@@ -56,7 +54,7 @@ def to_text(value):
         text = json.dumps(value, ensure_ascii=False, default=str)
     else:
         text = str(value)
-    return text if len(text) <= MAX_CELL else text[:MAX_CELL - 1] + "…"
+    return text if len(text) <= MAX_CELL else text[:MAX_CELL - 3] + "..."
 
 
 def to_dicts(result):
@@ -78,13 +76,11 @@ def to_dicts(result):
     return rows
 
 
-# ---------------------------------------------------------------
 # ventana principal
-# ---------------------------------------------------------------
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Plataforma de Recomendación de Videojuegos · Equipo 7")
+        self.title("Recomendación de videojuegos - Equipo 7")
         self.geometry("1280x760")
         self.minsize(1050, 620)
         self.configure(bg=BG)
@@ -100,7 +96,7 @@ class App(tk.Tk):
         self.select_db(0)
         self.connect_all()
 
-    # ---------------- estilos ----------------
+    # estilos
     def setup_styles(self):
         style = ttk.Style(self)
         style.theme_use("clam")
@@ -122,23 +118,23 @@ class App(tk.Tk):
                             arrowcolor=MUTED, gripcount=0, arrowsize=12)
             style.map(f"{orient}.TScrollbar", background=[("active", "#B8C0D2")])
 
-    # ---------------- estructura ----------------
+    # estructura
     def build_layout(self):
         # barra lateral con las bases de datos
         sidebar = tk.Frame(self, bg=SIDEBAR, width=230)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
-        tk.Label(sidebar, text="🎮  GameRec", bg=SIDEBAR, fg="white",
+        tk.Label(sidebar, text="GameRec", bg=SIDEBAR, fg="white",
                  font=("Helvetica", 20, "bold")).pack(anchor="w", padx=22, pady=(26, 2))
-        tk.Label(sidebar, text="Equipo 7 · NoSQL", bg=SIDEBAR, fg=SIDEBAR_TEXT,
+        tk.Label(sidebar, text="Equipo 7, bases NoSQL", bg=SIDEBAR, fg=SIDEBAR_TEXT,
                  font=("Helvetica", 11)).pack(anchor="w", padx=24, pady=(0, 26))
 
         self.db_buttons = []
         for i, db in enumerate(DATABASES):
             self.db_buttons.append(self.make_db_button(sidebar, i, db))
 
-        tk.Label(sidebar, text="El punto indica si la\nbase está conectada.", bg=SIDEBAR,
+        tk.Label(sidebar, text="El puntito indica si la\nbase esta conectada", bg=SIDEBAR,
                  fg="#7C849C", font=("Helvetica", 10), justify="left").pack(side="bottom", anchor="w", padx=24, pady=20)
 
         # columna con la lista de consultas
@@ -168,7 +164,7 @@ class App(tk.Tk):
         # el boton se acomoda primero para que nunca quede fuera de la ventana
         self.params_card = tk.Frame(main, bg=CARD, highlightthickness=1, highlightbackground=BORDER)
         self.params_card.pack(fill="x")
-        self.run_button = tk.Label(self.params_card, text="▶  Ejecutar", fg="white", cursor="hand2",
+        self.run_button = tk.Label(self.params_card, text="Ejecutar", fg="white", cursor="hand2",
                                    font=("Helvetica", 13, "bold"), padx=22, pady=10)
         self.run_button.pack(side="right", padx=16, pady=14)
         self.params_frame = tk.Frame(self.params_card, bg=CARD)
@@ -199,8 +195,9 @@ class App(tk.Tk):
         frame.pack(fill="x", padx=12, pady=3)
         bar = tk.Frame(frame, bg=SIDEBAR, width=4)
         bar.pack(side="left", fill="y")
-        dot = tk.Label(frame, text="●", bg=SIDEBAR, fg="#7C849C", font=("Helvetica", 12))
-        dot.pack(side="left", padx=(12, 6), pady=10)
+        dot = tk.Canvas(frame, width=10, height=10, bg=SIDEBAR, highlightthickness=0)
+        dot.create_oval(1, 1, 9, 9, fill="#7C849C", outline="", tags="circle")
+        dot.pack(side="left", padx=(14, 10), pady=14)
         label = tk.Label(frame, text=db["module"].NAME, bg=SIDEBAR, fg=SIDEBAR_TEXT,
                          font=("Helvetica", 14), anchor="w")
         label.pack(side="left", fill="x", expand=True)
@@ -212,7 +209,7 @@ class App(tk.Tk):
             w.bind("<Leave>", lambda e, i=index: self.hover_db(i, False))
         return {"frame": frame, "bar": bar, "dot": dot, "label": label}
 
-    # ---------------- conexiones ----------------
+    # conexiones
     def connect_all(self):
         # se conecta a las tres bases en segundo plano para que la ventana no se congele
         for i, db in enumerate(DATABASES):
@@ -239,9 +236,9 @@ class App(tk.Tk):
                 self.show_message(f"No se pudo conectar a {DATABASES[index]['module'].NAME}: {error}", error=True)
 
     def set_dot(self, index, color):
-        self.db_buttons[index]["dot"].configure(fg=color)
+        self.db_buttons[index]["dot"].itemconfigure("circle", fill=color)
 
-    # ---------------- seleccion ----------------
+    # seleccion
     def hover_db(self, index, inside):
         if index == self.current_db:
             return
@@ -297,7 +294,7 @@ class App(tk.Tk):
         self.entries = []
         sample = self.samples[self.current_db]
         if not query["params"]:
-            tk.Label(self.params_frame, text="Esta consulta no necesita parámetros.",
+            tk.Label(self.params_frame, text="Esta consulta no necesita parametros",
                      bg=CARD, fg=MUTED, font=("Helvetica", 12)).pack(anchor="w", pady=8)
         for col, (name, default) in enumerate(query["params"]):
             box = tk.Frame(self.params_frame, bg=CARD)
@@ -309,20 +306,20 @@ class App(tk.Tk):
             self.entries.append(entry)
 
         self.clear_results()
-        self.show_message("Presiona Ejecutar o Enter para correr la consulta.")
+        self.show_message("Presiona ejecutar o enter para correr la consulta")
 
-    # ---------------- ejecucion ----------------
+    # ejecucion
     def run_query(self):
         db = DATABASES[self.current_db]
         conn = self.connections[self.current_db]
         if conn is None:
-            self.show_message(f"No hay conexión con {db['module'].NAME}.", error=True)
+            self.show_message(f"No hay conexion con {db['module'].NAME}", error=True)
             return
 
         query = db["module"].QUERIES[self.current_query]
         params = [e.get().strip() for e in self.entries]
-        self.show_message("Ejecutando…")
-        self.run_button.configure(text="⏳  Ejecutando")
+        self.show_message("Ejecutando...")
+        self.run_button.configure(text="Ejecutando...")
 
         # la consulta corre en segundo plano y el resultado se muestra al terminar
         def work():
@@ -331,7 +328,7 @@ class App(tk.Tk):
                 rows = to_dicts(query["run"](conn, *params))
                 error = None
             except NotImplementedError:
-                rows, error = [], "Esta consulta todavía no está implementada."
+                rows, error = [], "Esta consulta todavia no esta lista"
             except Exception as e:
                 rows, error = [], f"Error: {e}"
             elapsed = (time.perf_counter() - start) * 1000
@@ -344,13 +341,13 @@ class App(tk.Tk):
         self.tree["columns"] = ()
 
     def show_results(self, rows, error, elapsed):
-        self.run_button.configure(text="▶  Ejecutar")
+        self.run_button.configure(text="Ejecutar")
         self.clear_results()
         if error:
             self.show_message(error, error=True)
             return
         if not rows:
-            self.show_message(f"Sin resultados · {elapsed:.0f} ms")
+            self.show_message(f"Sin resultados ({elapsed:.0f} ms)")
             return
 
         # las columnas salen de las llaves de todas las filas, en orden de aparicion
@@ -370,7 +367,7 @@ class App(tk.Tk):
             self.tree.column(c, width=min(360, width), minwidth=60, anchor="w", stretch=False)
         for i, values in enumerate(table):
             self.tree.insert("", "end", values=values, tags=("odd",) if i % 2 else ())
-        self.show_message(f"{len(rows)} filas · {elapsed:.0f} ms")
+        self.show_message(f"{len(rows)} filas en {elapsed:.0f} ms")
 
     def show_message(self, text, error=False):
         self.status.configure(text=text, fg="#D33A3F" if error else MUTED)

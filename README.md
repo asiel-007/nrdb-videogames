@@ -34,7 +34,7 @@ python populate.py
 ```
 python ui.py
 ```
-Se abre una ventana con las tres bases en la barra izquierda. El punto junto a cada base indica si se pudo conectar (verde), si sigue conectando (amarillo) o si falló (rojo). Al elegir una consulta aparecen sus parámetros con un valor de ejemplo, y con **Ejecutar** o Enter se muestran los resultados en una tabla junto con el tiempo que tardó.
+Se abre una ventana con las tres bases en la barra izquierda. El punto junto a cada base indica si se pudo conectar (verde), si sigue conectando (amarillo) o si falló (rojo). Al elegir una consulta aparecen sus parámetros con un valor de ejemplo, y con el botón ejecutar o con enter se muestran los resultados en una tabla junto con el tiempo que tardó.
 
 En Mac, si sale el error `No module named '_tkinter'`, hay que instalar Tk con `brew install python-tk` (o usar el Python de python.org, que ya lo trae).
 
@@ -82,7 +82,7 @@ Cada consulta es un diccionario así:
 ```python
 {
     "title": "Mejores juegos por género y plataforma",
-    "description": "find + sort + limit 20 · índice genres, average_rating",
+    "description": "find + sort + limit 20, índice genres, average_rating",
     "params": [("genre", "Role-Playing"), ("platform", "PS3")],
     "run": top_por_genero,
 }
