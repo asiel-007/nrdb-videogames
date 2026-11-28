@@ -25,11 +25,19 @@ END_DATE = datetime(2026, 10, 31, 23, 59)
 # lectura de datos compartidos
 # ---------------------------------------------------------------
 def platform_names(game):
-    # las plataformas pueden venir como texto o como {name, price}
+    # las plataformas pueden venir como lista, como {name, price} o como texto "PS3|X360"
+    platforms = game.get("platforms", [])
+    if isinstance(platforms, str):
+        platforms = platforms.split("|")
     names = []
-    for p in game.get("platforms", []):
+    for p in platforms:
         names.append(p["name"] if isinstance(p, dict) else p)
     return names or ["PC"]
+
+
+def played_game_id(rel):
+    # el id del juego puede venir como game_id o como g_id
+    return rel.get("game_id") or rel.get("g_id")
 
 
 def load_shared_data():
@@ -58,7 +66,7 @@ def generate_sessions(games, played):
     used_starts = defaultdict(set)  # para que un usuario no empiece dos sesiones al mismo minuto
 
     for rel in played:
-        game = games_by_id.get(rel["game_id"])
+        game = games_by_id.get(played_game_id(rel))
         if game is None:
             continue
         user_id = rel["user_id"]
