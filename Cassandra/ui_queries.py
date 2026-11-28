@@ -22,8 +22,8 @@ QUERIES = [
     },
     {
         "title": "Sesiones de un usuario entre dos fechas",
-        "description": "Tabla sessions_by_user · rango sobre la clustering key session_start",
-        "params": [("user_id", "u_0001"), ("fecha inicio (YYYY-MM-DD)", "2026-09-01"), ("fecha fin (YYYY-MM-DD)", "2026-09-30")],
+        "description": "Tabla sessions_by_user · rango sobre la clustering key session_start · fechas YYYY-MM-DD",
+        "params": [("user_id", "u_0001"), ("desde", "2026-09-01"), ("hasta", "2026-09-30")],
         "run": cq.sessions_in_range,
     },
     {
@@ -34,14 +34,14 @@ QUERIES = [
     },
     {
         "title": "Minutos jugados por día en un mes",
-        "description": "Tabla playtime_by_user_day · PK (user_id, month) · totales precalculados",
-        "params": [("user_id", "u_0001"), ("mes (YYYY-MM)", "2026-10")],
+        "description": "Tabla playtime_by_user_day · PK (user_id, month) · totales precalculados · mes YYYY-MM",
+        "params": [("user_id", "u_0001"), ("mes", "2026-10")],
         "run": cq.playtime_by_day,
     },
     {
         "title": "Últimas 100 sesiones de un juego en un día",
-        "description": "Tabla sessions_by_game_day · PK (game_id, play_date) · CK session_start DESC, user_id",
-        "params": [("game_id", "g_0001"), ("fecha (YYYY-MM-DD)", "2026-10-15")],
+        "description": "Tabla sessions_by_game_day · PK (game_id, play_date) · CK session_start DESC, user_id · fecha YYYY-MM-DD",
+        "params": [("game_id", "g_0001"), ("fecha", "2026-10-15")],
         "run": cq.game_sessions_on_date,
     },
     {
@@ -58,8 +58,8 @@ QUERIES = [
     },
     {
         "title": "Actividad por hora de un juego en un día",
-        "description": "Tabla activity_by_game_hour · PK (game_id, play_date) · CK hour ASC · precalculado",
-        "params": [("game_id", "g_0001"), ("fecha (YYYY-MM-DD)", "2026-10-15")],
+        "description": "Tabla activity_by_game_hour · PK (game_id, play_date) · CK hour ASC · precalculado · fecha YYYY-MM-DD",
+        "params": [("game_id", "g_0001"), ("fecha", "2026-10-15")],
         "run": cq.activity_by_hour,
     },
 ]
@@ -74,6 +74,6 @@ def sample_values(conn):
         "user_id": sample["user_id"],
         "game_id": sample["game_id"],
         "platform": sample["platform"],
-        "fecha (YYYY-MM-DD)": sample["date"],
-        "mes (YYYY-MM)": sample["month"],
+        "fecha": sample["date"],
+        "mes": sample["month"],
     }
