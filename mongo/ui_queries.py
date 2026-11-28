@@ -42,7 +42,7 @@ QUERIES = [
     {
         "title": "Lanzamientos de un periodo por clasificación",
         "description": "rango en release_date + $in en age_rating · índice age_rating, release_date",
-        "params": [("desde (YYYY)", "2008"), ("hasta (YYYY)", "2012"), ("clasificaciones (coma)", "E,E10+")],
+        "params": [("desde (año)", "2008"), ("hasta (año)", "2012"), ("clasificaciones", "E,E10+")],
         "run": pending,
     },
     {
@@ -60,7 +60,7 @@ QUERIES = [
     {
         "title": "Precios por plataforma",
         "description": "agregación $match → $unwind → $group → $project → $sort",
-        "params": [("desde (YYYY)", "2010")],
+        "params": [("desde (año)", "2010")],
         "run": pending,
     },
     {
