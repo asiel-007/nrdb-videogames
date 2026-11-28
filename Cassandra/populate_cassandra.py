@@ -21,9 +21,7 @@ START_DATE = datetime(2026, 1, 1)
 END_DATE = datetime(2026, 10, 31, 23, 59)
 
 
-# ---------------------------------------------------------------
 # lectura de datos compartidos
-# ---------------------------------------------------------------
 def platform_names(game):
     # las plataformas pueden venir como lista, como {name, price} o como texto "PS3|X360"
     platforms = game.get("platforms", [])
@@ -50,9 +48,7 @@ def load_shared_data():
     return games, played
 
 
-# ---------------------------------------------------------------
 # generacion de sesiones y logros
-# ---------------------------------------------------------------
 def random_datetime():
     # fecha y hora al azar dentro del rango, sin segundos para que se lea mejor
     total = int((END_DATE - START_DATE).total_seconds() // 60)
@@ -108,9 +104,7 @@ def generate_sessions(games, played):
     return sessions, achievements
 
 
-# ---------------------------------------------------------------
 # totales precalculados (cassandra no suma al consultar)
-# ---------------------------------------------------------------
 def playtime_per_day(sessions):
     # agrupa por usuario y dia de inicio, suma minutos y cuenta sesiones
     totals = defaultdict(lambda: [0, 0])
@@ -139,9 +133,7 @@ def activity_per_hour(sessions):
     return rows
 
 
-# ---------------------------------------------------------------
 # insercion
-# ---------------------------------------------------------------
 def insert_rows(session, cql, rows, label):
     # prepared statement + inserciones en paralelo, mucho mas rapido que una por una
     statement = session.prepare(cql)

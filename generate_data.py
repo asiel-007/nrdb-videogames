@@ -31,9 +31,7 @@ fake = Faker()
 Faker.seed(7)
 
 
-# ---------------------------------------------------------------
 # 1. limpiar y agrupar el csv
-# ---------------------------------------------------------------
 def to_scale_1_5(value, max_value):
     # convierte una calificacion de 0 a max_value a una escala de 1 a 5
     return 1 + (value / max_value) * 4
@@ -100,9 +98,7 @@ def load_games():
     return games
 
 
-# ---------------------------------------------------------------
 # 2. usuarios
-# ---------------------------------------------------------------
 def make_users(genres):
     users = []
     used_usernames = set()
@@ -122,9 +118,7 @@ def make_users(genres):
     return users
 
 
-# ---------------------------------------------------------------
 # 3. juegos jugados, con rating y favorito
-# ---------------------------------------------------------------
 def make_played(users, games):
     games_by_genre = defaultdict(list)
     for g in games:
@@ -154,9 +148,7 @@ def make_played(users, games):
     return played
 
 
-# ---------------------------------------------------------------
 # 4. a quien sigue cada usuario
-# ---------------------------------------------------------------
 def make_follows(users):
     ids = [u["user_id"] for u in users]
     follows = []
@@ -167,9 +159,7 @@ def make_follows(users):
     return follows
 
 
-# ---------------------------------------------------------------
 # 5. juegos similares (por contenido, no por usuarios)
-# ---------------------------------------------------------------
 def similarity_score(a, b):
     # el genero es obligatorio, lo demas suma puntos
     score = 0
@@ -200,9 +190,7 @@ def make_similar(games):
     return similar
 
 
-# ---------------------------------------------------------------
 # main
-# ---------------------------------------------------------------
 def save(name, data):
     with open(os.path.join(DATA_DIR, name), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
