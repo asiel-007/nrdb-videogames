@@ -30,8 +30,16 @@ Lee `data/games.csv` y crea `games.json`, `users.json`, `follows.json`, `played.
 python populate.py
 ```
 
-### Ejecutar las consultas
-Para acceder al menú de consultas se debe ejecutar el archivo main.py
+### Ejecutar la interfaz gráfica
+```
+python ui.py
+```
+Se abre una ventana con las tres bases en la barra izquierda. El punto junto a cada base indica si se pudo conectar (verde), si sigue conectando (amarillo) o si falló (rojo). Al elegir una consulta aparecen sus parámetros con un valor de ejemplo, y con **Ejecutar** o Enter se muestran los resultados en una tabla junto con el tiempo que tardó.
+
+En Mac, si sale el error `No module named '_tkinter'`, hay que instalar Tk con `brew install python-tk` (o usar el Python de python.org, que ya lo trae).
+
+### Ejecutar las consultas en consola
+También se puede usar el menú de texto:
 ```
 python main.py
 ```
@@ -61,3 +69,24 @@ Las sesiones se generan a partir de `data/played.json` y `data/games.json`, así
 Cada sesión se escribe en las 4 tablas de sesiones (desnormalización) y los totales de las tablas 4 y 8 se calculan en el script antes de insertar, porque Cassandra no está pensada para sumar al consultar. Para insertar rápido se usan prepared statements y `execute_concurrent_with_args`, y todas las consultas usan la partition key completa, así que ninguna necesita `ALLOW FILTERING`.
 
 En el menú cada consulta sugiere un valor de ejemplo que sí existe en la base. Basta con presionar Enter para usarlo.
+
+
+## Cómo agregar consultas a la interfaz
+La interfaz no hay que tocarla. Cada base tiene un archivo con la lista de sus 8 consultas:
+
+- `Cassandra/ui_queries.py`
+- `mongo/ui_queries.py`
+- `dgraph/ui_queries.py`
+
+Cada consulta es un diccionario así:
+```python
+{
+    "title": "Mejores juegos por género y plataforma",
+    "description": "find + sort + limit 20 · índice genres, average_rating",
+    "params": [("genre", "Role-Playing"), ("platform", "PS3")],
+    "run": top_por_genero,
+}
+```
+`run` es una función que recibe la conexión (la sesión de Cassandra, la base de MongoDB o el cliente de Dgraph) y luego los parámetros en el mismo orden que `params`, todos como texto. Debe regresar una lista de diccionarios o de filas, y la interfaz arma la tabla sola. Si la consulta todavía no está lista, se deja `"run": pending` y la interfaz muestra que está pendiente.
+
+En Dgraph, `dgraph/ui_queries.py` ya busca `query1` a `query8` en `dgraph/dgraph_queries.py`, así que basta con que esas funciones reciban `(client, parámetros...)` y regresen el resultado.
