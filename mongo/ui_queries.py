@@ -23,25 +23,25 @@ def pending(*args):
 QUERIES = [
     {
         "title": "Ficha completa de un videojuego",
-        "description": "findOne por game_id · índice único game_id",
+        "description": "findOne por game_id, índice único game_id",
         "params": [("game_id", "g_0001")],
         "run": pending,
     },
     {
         "title": "Mejores juegos por género y plataforma",
-        "description": "find + sort average_rating + limit 20 · índice genres, average_rating",
+        "description": "find + sort average_rating + limit 20, índice genres, average_rating",
         "params": [("genre", "Role-Playing"), ("platform", "PS3")],
         "run": pending,
     },
     {
         "title": "Búsqueda de juegos por título",
-        "description": "$text sobre title · índice de texto",
+        "description": "$text sobre title, índice de texto",
         "params": [("texto", "mario")],
         "run": pending,
     },
     {
         "title": "Lanzamientos de un periodo por clasificación",
-        "description": "rango en release_date + $in en age_rating · índice age_rating, release_date",
+        "description": "rango en release_date + $in en age_rating, índice age_rating, release_date",
         "params": [("desde (año)", "2008"), ("hasta (año)", "2012"), ("clasificaciones", "E,E10+")],
         "run": pending,
     },
@@ -53,19 +53,19 @@ QUERIES = [
     },
     {
         "title": "Estadísticas del catálogo por género",
-        "description": "agregación $unwind → $group → $project → $sort",
+        "description": "agregación $unwind -> $group -> $project -> $sort",
         "params": [],
         "run": pending,
     },
     {
         "title": "Precios por plataforma",
-        "description": "agregación $match → $unwind → $group → $project → $sort",
+        "description": "agregación $match -> $unwind -> $group -> $project -> $sort",
         "params": [("desde (año)", "2010")],
         "run": pending,
     },
     {
         "title": "Desarrolladoras mejor calificadas",
-        "description": "agregación $group → $match → $sort → $limit → $project",
+        "description": "agregación $group -> $match -> $sort -> $limit -> $project",
         "params": [],
         "run": pending,
     },
