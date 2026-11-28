@@ -65,9 +65,7 @@ def to_date(text):
     return datetime.strptime(text, "%Y-%m-%d").date()
 
 
-# ---------------------------------------------------------------
 # una funcion por requerimiento
-# ---------------------------------------------------------------
 def last_sessions(session, user_id):
     return run(session, "last_sessions", (user_id,))
 
@@ -103,9 +101,7 @@ def activity_by_hour(session, game_id, date_text):
     return run(session, "activity_by_hour", (game_id, to_date(date_text)))
 
 
-# ---------------------------------------------------------------
 # ayudas para el menu
-# ---------------------------------------------------------------
 def sample_values(session):
     # trae una sesion cualquiera para sugerir valores que si existen
     row = session.execute(
