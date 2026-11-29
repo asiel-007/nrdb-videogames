@@ -150,8 +150,39 @@ def query3(client: DgraphClient, user_id: str):
         print(f'Error al obtener "": {e}')
 
 
-def query4(client: DgraphClient):
-    pass
+def query4(client: DgraphClient, user_id: str):
+    """
+    Obtener usuarios seguidos por usuarios que sigo
+    ordenados por su numero de seguidores
+    """
+    query = """
+    query follow_suggestion($u_id: string) {
+        var(func: eq(user_id, $u_id)) { me as uid }
+        var(func: uid(me)) {
+            my_played as played { uid }
+            followed as follows @filter(NOT uid(me)) { uid }
+        }
+        # obtener usuarios seguidos por seguidores que no son el usuario raiz
+        # u otro en el primer nivel de la relacion
+        var(func: uid(followed)) {
+            fs as follows @filter(NOT uid(me, followed)) { uid }
+        }
+        result(func: uid(fs)) {
+            user_id
+            username
+            common_games: count(played @filter(uid(my_played)))
+        }
+    }
+    """
+    try:
+        res = client.txn(read_only=True).query(query=query,
+                                               variables={"$u_id": user_id})
+        res_json = json.loads(res.json)
+        users = list(filter(lambda x: x["common_games"] >= 3, res_json["result"]))
+        users.sort(key=lambda x: x["common_games"], reverse=True)
+        return users
+    except Exception as e:
+        print(f'Error al obtener "": {e}')
 
 
 def query5(client: DgraphClient):
