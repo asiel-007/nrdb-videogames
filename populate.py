@@ -71,8 +71,8 @@ game {
 Los campos que no trae el dataset se generan. description se crea con Faker, languages se elige al
 azar de una lista (es, en, fr, de, ja, ...), game_modes se elige al azar entre single_player,
 local_multiplayer y online_multiplayer, y cover_url se arma con una url de ejemplo usando el
-game_id. Solo los juegos que salen para PC llevan system_requirements con requisitos mínimos y
-recomendados generados al azar.
+game_id. Solo los juegos que salen para PC llevan system_requirements (os, cpu, gpu, ram_gb y
+storage_gb) generados al azar.
 
 genres se guarda como arreglo aunque el dataset traiga un solo género, porque en la realidad un
 juego puede tener varios. A algunos juegos se les puede agregar un género secundario al azar.
@@ -137,4 +137,9 @@ if __name__ == "__main__":
     populate_cassandra(cassandra_session)
     cassandra_session.cluster.shutdown()
 
-    # mongodb y dgraph se agregan aqui cuando esten listos
+    # mongodb
+    from connect import connect_mongo
+    from mongo.populate_mongo import populate_mongo
+    populate_mongo(connect_mongo())
+
+    # dgraph se agrega aqui cuando este listo
