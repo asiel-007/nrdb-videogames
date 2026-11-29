@@ -153,7 +153,7 @@ def query3(client: DgraphClient, user_id: str):
 def query4(client: DgraphClient, user_id: str):
     """
     Obtener usuarios seguidos por usuarios que sigo
-    ordenados por su numero de seguidores
+    con los que comparto al menos 3 videojuegos jugados
     """
     query = """
     query follow_suggestion($u_id: string) {
@@ -170,7 +170,7 @@ def query4(client: DgraphClient, user_id: str):
         result(func: uid(fs)) {
             user_id
             username
-            common_games: count(played @filter(uid(my_played)))
+            shared_games: count(played @filter(uid(my_played)))
         }
     }
     """
@@ -178,19 +178,57 @@ def query4(client: DgraphClient, user_id: str):
         res = client.txn(read_only=True).query(query=query,
                                                variables={"$u_id": user_id})
         res_json = json.loads(res.json)
-        users = list(filter(lambda x: x["common_games"] >= 3, res_json["result"]))
-        users.sort(key=lambda x: x["common_games"], reverse=True)
+        users = list(filter(lambda x: x["shared_games"] >= 3, res_json["result"]))
+        users.sort(key=lambda x: x["shared_games"], reverse=True)
         return users
     except Exception as e:
         print(f'Error al obtener "": {e}')
 
 
-def query5(client: DgraphClient):
-    pass
+def query5(client: DgraphClient, game_id: str):
+    """
+    Obtener videojuegos que fueron jugados por otros
+    usuarios que jugaron un videojuego específico
+    """
+    query = """
+    query also_played($g_id: string) {
+      var(func: eq(game_id, $g_id)) {
+        played_by as ~played {
+          uid
+        }
+      }
+      var(func: uid(played_by)) {
+        others_played as played {
+          uid
+        }
+      }
+      result(func: uid(others_played)) {
+        game_id
+        title
+        common_players: count(~played @filter(uid(played_by)))
+      }
+    }
+    """
+    try:
+        res = client.txn(read_only=True).query(query=query,
+                                               variables={"$g_id": game_id})
+        games = json.loads(res.json)["result"]
+        games = list(filter(lambda x: x["common_players"] >= 0, games))
+        games.sort(key=lambda x: x["common_players"], reverse=True)
+        lim = min(11, len(games) + 1)
+        return games[0:lim]
+    except Exception as e:
+        print(f'Error al obtener "": {e}')
 
 
-def query6(client: DgraphClient):
-    pass
+def query6(client: DgraphClient, user_id: str):
+    query = """
+    """
+    try:
+        res = client.txn(read_only=True).query(query=query,
+                                               variables={"$u_id": user_id})
+    except Exception as e:
+        print(f'Error al obtener "": {e}')
 
 
 def query7(client: DgraphClient, user_id: str):
