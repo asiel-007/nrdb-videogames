@@ -29,7 +29,7 @@ def query1(client: DgraphClient, user_id: str):
     try:
         res = client.txn(read_only=True).query(query=query,
                                                variables={'$u_id': user_id})
-        return json.loads(res.json)
+        return json.loads(res.json)["result"]
     except Exception as e:
         print(f'Error al obtener "Juegos que les gustan a las personas que sigo": {e}')
     pass
@@ -101,6 +101,53 @@ def query3(client: DgraphClient, user_id: str):
     y recomendar hasta 15 videojuegos de estos géneros,
     ordenados por total_players
     """
+    query = """
+    query games_from_favorite_genres($u_id: string) {
+        # Generos y videojuegos jugados
+        var(func: eq(user_id, $u_id)) {
+            played { j as uid }
+        }
+        var(func: eq(user_id, $u_id)) {
+            my_played as played { uid }
+        }
+        # Contar videojuegos por genero
+        var(func: uid(j)) @groupby(belongs_to_genre) {
+            c as count(uid)
+        }
+        # Obtener los 3 mas jugados
+        var(func: uid(c), orderdesc: val(c), first: 3) {
+            top_genre as uid
+        }
+        # Obtener videojuegos no jugados de esos generos
+        result(func: uid(top_genre)) {
+            genre_name
+            ~belongs_to_genre (first: 5, orderdesc: total_players)
+            @filter(NOT uid(my_played)){
+                game_id
+                title
+                total_players
+            }
+        }
+    }
+    """
+    try:
+        res = client.txn(read_only=True).query(query=query,
+                                               variables={"$u_id": user_id})
+        json_res = json.loads(res.json)
+        games = []
+        for group in json_res["result"]:
+            genre = group["genre_name"]
+            for g in group.get("~belongs_to_genre", []) or []:
+                games.append({
+                    "genre": genre,
+                    "game_id": g["game_id"],
+                    "title": g["title"],
+                    "total_players": g["total_players"],
+                })
+        games.sort(key=lambda x: x["total_players"], reverse=True)
+        return games
+    except Exception as e:
+        print(f'Error al obtener "": {e}')
 
 
 def query4(client: DgraphClient):
