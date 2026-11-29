@@ -122,10 +122,14 @@ vive en MongoDB.
 """
 
 # EJECUCION
+
 if __name__ == "__main__":
     import os
-    from connect import connect_cassandra
+    from connect import connect_cassandra, connect_dgraph
     from Cassandra.populate_cassandra import populate_cassandra
+    from connect import connect_mongo
+    from mongo.populate_mongo import populate_mongo
+    from dgraph.populate import populate_dgraph
     from generate_data import generate_data
 
     # si todavia no existen los json compartidos se generan primero
@@ -138,8 +142,9 @@ if __name__ == "__main__":
     cassandra_session.cluster.shutdown()
 
     # mongodb
-    from connect import connect_mongo
-    from mongo.populate_mongo import populate_mongo
     populate_mongo(connect_mongo())
 
-    # dgraph se agrega aqui cuando este listo
+    # dgraph
+    dgraph_session = connect_dgraph()
+    populate_dgraph(client=dgraph_session)
+    dgraph_session.close()

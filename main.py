@@ -1,5 +1,8 @@
 from connect import connect_cassandra, connect_dgraph, connect_mongo
 from Cassandra import queries as cq
+import dgraph.dgraph_queries as dgq
+import json
+
 
 def print_rows(rows):
     # imprime los resultados como una tabla sencilla
@@ -130,7 +133,7 @@ def mongo_menu():
             print("Invalid option")
 
 
-def dgraph_menu():
+def dgraph_menu(client):
     while True:
         op = int(input("""Select a query:
         1. Games liked by people I follow
@@ -144,28 +147,45 @@ def dgraph_menu():
         9. Return\n"""))
         if op == 1:
             print("Games liked by people I follow")
-            pass
+            user_id = input("Type user id: ")
+            res = dgq.query1(client, user_id=user_id)
+            print(json.dumps(res, indent=2))
         elif op == 2:
             print("Similar games")
-            pass
+            game_id = input("Type game id: ")
+            res = dgq.query2(client, game_id=game_id)
+            print(json.dumps(res, indent=2))
         elif op == 3:
             print("Recommendations by favorite genre")
-            pass
+            user_id = input("Type user id: ")
+            res = dgq.query3(client, user_id=user_id)
+            print(json.dumps(res, indent=2))
         elif op == 4:
             print("Follow suggestions")
-            pass
+            user_id = input("Type user id: ")
+            res = dgq.query4(client, user_id=user_id)
+            print(json.dumps(res, indent=2))
         elif op == 5:
             print("Who played this also played")
-            pass
+            game_id = input("Type game id: ")
+            res = dgq.query5(client, game_id=game_id)
+            print(json.dumps(res, indent=2))
         elif op == 6:
             print("Genres played by friends but not by me")
-            pass
+            user_id = input("Type user id: ")
+            res = dgq.query6(client, user_id=user_id)
+            print(json.dumps(res, indent=2))
         elif op == 7:
             print("More games from liked developers")
-            pass
+            user_id = input("Type user_id: ")
+            res = dgq.query7(client, user_id=user_id)
+            print(json.dumps(res, indent=2))
         elif op == 8:
             print("People i follow and play this game")
-            pass
+            user_id = input("Type user id: ")
+            game_id = input("Type game id: ")
+            res = dgq.query8(client, user_id=user_id, game_id=game_id)
+            print(json.dumps(res, indent=2))
         elif op == 9:
             break
         else:
@@ -178,14 +198,14 @@ def main():
         dgraph_client = connect_dgraph()
     except Exception as e:
         print(f"Error connecting to Dgraph: {e}")
-    try:
-        cassandra_session = connect_cassandra()
-    except Exception as e:
-        print(f"Error connecting to Cassandra: {e}")
-    try:
-        mongo_db = connect_mongo()
-    except Exception as e:
-        print(f"Error connecting to MongoDB: {e}")
+    # try:
+    #     cassandra_session = connect_cassandra()
+    # except Exception as e:
+    #     print(f"Error connecting to Cassandra: {e}")
+    # try:
+    #     mongo_db = connect_mongo()
+    # except Exception as e:
+    #     print(f"Error connecting to MongoDB: {e}")
     while True:
         op = int(input("""Select :
         1. Sessions, activity and achievements
@@ -197,7 +217,7 @@ def main():
         elif op == 2:
             mongo_menu()
         elif op == 3:
-            dgraph_menu()
+            dgraph_menu(client=dgraph_client)
         elif op == 4:
             break
 
