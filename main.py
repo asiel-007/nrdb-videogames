@@ -172,6 +172,9 @@ def dgraph_menu(client):
             print(json.dumps(res, indent=2))
         elif op == 6:
             print("Genres played by friends but not by me")
+            user_id = input("Type user id: ")
+            res = dgq.query6(client, user_id=user_id)
+            print(json.dumps(res, indent=2))
         elif op == 7:
             print("More games from liked developers")
             user_id = input("Type user_id: ")

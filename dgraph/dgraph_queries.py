@@ -135,6 +135,7 @@ def query3(client: DgraphClient, user_id: str):
                                                variables={"$u_id": user_id})
         json_res = json.loads(res.json)
         games = []
+        # Aplanar el arreglo y ordenar por total_players
         for group in json_res["result"]:
             genre = group["genre_name"]
             for g in group.get("~belongs_to_genre", []) or []:
@@ -178,6 +179,7 @@ def query4(client: DgraphClient, user_id: str):
         res = client.txn(read_only=True).query(query=query,
                                                variables={"$u_id": user_id})
         res_json = json.loads(res.json)
+        # Filtrar los que tengan al menos 3 videojuegos compartidos y ordenar
         users = list(filter(lambda x: x["shared_games"] >= 3, res_json["result"]))
         users.sort(key=lambda x: x["shared_games"], reverse=True)
         return users
@@ -207,12 +209,13 @@ def query5(client: DgraphClient, game_id: str):
         title
         common_players: count(~played @filter(uid(played_by)))
       }
-    }
+    }15
     """
     try:
         res = client.txn(read_only=True).query(query=query,
                                                variables={"$g_id": game_id})
         games = json.loads(res.json)["result"]
+        # Filtrar los que tengan common_players y ordenar
         games = list(filter(lambda x: x["common_players"] >= 0, games))
         games.sort(key=lambda x: x["common_players"], reverse=True)
         lim = min(11, len(games) + 1)
@@ -222,11 +225,57 @@ def query5(client: DgraphClient, game_id: str):
 
 
 def query6(client: DgraphClient, user_id: str):
+    """
+    Obtener recomendaciones de videojuegos de generos
+    no jugados ordenados la cantidad de usuarios seguidos
+    que lo juegan
+    """
     query = """
+    query unplayed_genres($u_id: string) {
+        # obtener ids de generos no jugados
+        var(func: eq(user_id, $u_id)) {
+            played {
+                my_played as uid
+                played_genres as belongs_to_genre { uid }
+            }
+            followed as follows { uid }
+        }
+        # obtener videojuegos de generos favoritos de amigos
+        result(func: uid(followed)) {
+            favorite_genres @filter(NOT uid(played_genres)) {
+                genre_name
+                ~belongs_to_genre (orderdesc: total_players, first: 1)
+                @filter(NOT uid(my_played)){
+                   game_id
+                   title
+                   total_players
+                   average_rating
+                   friends_count: count(~played @filter(uid(followed)))
+                }
+            }
+        }
+    }
     """
     try:
         res = client.txn(read_only=True).query(query=query,
                                                variables={"$u_id": user_id})
+        res_json = json.loads(res.json)
+        # Aplanar arreglo
+        games = []
+        for item in res_json["result"]:
+            for genre in item.get("favorite_genres", []) or []:
+                genre_name = genre["genre_name"]
+                for g in genre.get("~belongs_to_genre", []) or []:
+                    games.append({
+                        "genre_name": genre_name,
+                        "game_id": g["game_id"],
+                        "title": g["title"],
+                        "total_players": g["total_players"],
+                        "average_rating": g["average_rating"],
+                        "friends_count": g.get("friends_count", 0),
+                    })
+        games.sort(key=lambda x: x["friends_count"], reverse=True)
+        return games
     except Exception as e:
         print(f'Error al obtener "": {e}')
 
