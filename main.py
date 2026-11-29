@@ -150,41 +150,36 @@ def dgraph_menu(client):
             user_id = input("Type user id: ")
             res = dgq.query1(client, user_id=user_id)
             print(json.dumps(res, indent=2))
-            pass
         elif op == 2:
             print("Similar games")
             game_id = input("Type game id: ")
             res = dgq.query2(client, game_id=game_id)
             print(json.dumps(res, indent=2))
-            pass
         elif op == 3:
             print("Recommendations by favorite genre")
             user_id = input("Type user id: ")
             res = dgq.query3(client, user_id=user_id)
             print(json.dumps(res, indent=2))
-            pass
         elif op == 4:
             print("Follow suggestions")
-            pass
+            user_id = input("Type user id: ")
+            res = dgq.query4(client, user_id=user_id)
+            print(json.dumps(res, indent=2))
         elif op == 5:
             print("Who played this also played")
-            pass
         elif op == 6:
             print("Genres played by friends but not by me")
-            pass
         elif op == 7:
             print("More games from liked developers")
             user_id = input("Type user_id: ")
             res = dgq.query7(client, user_id=user_id)
             print(json.dumps(res, indent=2))
-            pass
         elif op == 8:
             print("People i follow and play this game")
             user_id = input("Type user id: ")
             game_id = input("Type game id: ")
             res = dgq.query8(client, user_id=user_id, game_id=game_id)
             print(json.dumps(res, indent=2))
-            pass
         elif op == 9:
             break
         else:
