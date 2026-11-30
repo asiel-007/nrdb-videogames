@@ -18,6 +18,12 @@ docker run --name cassandra -p 9042:9042 -d cassandra:4.1
 ```
 Cassandra tarda como un minuto en arrancar. Se puede revisar si ya está lista con `docker exec cassandra nodetool status` (debe aparecer `UN`).
 
+### Levantar MongoDB
+```
+docker run --name mongodb -p 27017:27017 -d mongo:7
+```
+La conexión usa `mongodb://localhost:27017` y la base `game_catalog` (se pueden cambiar con las variables `MONGO_URI` y `MONGO_DB`).
+
 ### Generar los datos
 Desde la carpeta principal del proyecto:
 ```
@@ -70,6 +76,30 @@ Cada sesión se escribe en las 4 tablas de sesiones (desnormalización) y los to
 
 En el menú cada consulta sugiere un valor de ejemplo que sí existe en la base. Basta con presionar Enter para usarlo.
 
+
+## MongoDB
+Todo lo de MongoDB está en la carpeta `mongo/`:
+- `populate_mongo.py`: arma los documentos a partir de `data/games.json`, los inserta en la colección `games` y crea los índices.
+- `indexes.py`: los 6 índices de la colección.
+- `queries.py`: las 8 consultas, una función por requerimiento.
+- `explain.py`: compara cada consulta con su índice contra un recorrido completo (`python -m mongo.explain`).
+
+Toda la información del catálogo vive en una sola colección, `games`, con plataformas, precios, géneros, idiomas y modos de juego embebidos, así que ninguna consulta necesita joins. Solo los juegos de PC llevan `system_requirements`.
+
+| Opción | Consulta | Técnica | Índice |
+|---|---|---|---|
+| 1 | Ficha completa de un videojuego | findOne | `game_id` (único) |
+| 2 | Mejores 20 por género y plataforma | find + sort + limit | `genres, average_rating` |
+| 3 | Búsqueda de juegos por título | `$text` | `title` (texto) |
+| 4 | Lanzamientos de un periodo por clasificación | rango de fechas + `$in` | `age_rating, release_date` |
+| 5 | Multijugador en español para una plataforma | filtros sobre arreglos | `platforms.name` |
+| 6 | Estadísticas del catálogo por género | agregación | ninguno (recorre todo el catálogo) |
+| 7 | Precios por plataforma | agregación | `release_date` |
+| 8 | Desarrolladoras mejor calificadas | agregación | ninguno (recorre todo el catálogo) |
+
+En la consulta 7 el `$match` va primero para que use el índice antes del `$unwind`. En la 8 el `$match` va después del `$group` porque `total_games` apenas existe ya agrupado.
+
+La búsqueda por título usa un índice de texto, así que encuentra palabras completas sin importar mayúsculas (por ejemplo `star`), no pedazos de palabra.
 
 ## Cómo agregar consultas a la interfaz
 La interfaz no hay que tocarla. Cada base tiene un archivo con la lista de sus 8 consultas:
