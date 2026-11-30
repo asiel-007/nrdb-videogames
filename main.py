@@ -1,5 +1,6 @@
 from connect import connect_cassandra, connect_dgraph, connect_mongo
 from Cassandra import queries as cq
+from mongo import queries as mq
 import dgraph.dgraph_queries as dgq
 import json
 
@@ -91,46 +92,81 @@ def cassandra_menu(session):
             print("formato de fecha incorrecto\n")
 
 
-def mongo_menu():
+def print_docs(docs):
+    # imprime los documentos de mongodb como tabla sencilla
+    if not docs:
+        print("no hay resultados\n")
+        return
+    columns = []
+    for doc in docs:
+        for key in doc:
+            if key not in columns:
+                columns.append(key)
+    print(" | ".join(columns))
+    print("-" * 80)
+    for doc in docs:
+        cells = []
+        for key in columns:
+            text = str(doc.get(key, ""))
+            cells.append(text if len(text) <= 40 else text[:37] + "...")
+        print(" | ".join(cells))
+    print(f"\n{len(docs)} resultados\n")
+
+
+def mongo_menu(db):
+    if db is None:
+        print("no hay conexion con mongodb")
+        return
+
     while True:
-        op = int(input("""Select a query:
-        1. Search games by genre
-        2. Search games by platform
-        3. Top rated games
-        4. Games by developer
-        5. Games by age rating
-        6. Average price per platform
-        7. Games with multiplayer mode
-        8. PC games by minimum RAM requirement
+        try:
+            op = int(input("""Select a query:
+        1. Full details of a videogame
+        2. Top 20 games by genre and platform
+        3. Search games by title
+        4. Releases in a period by age rating
+        5. Online multiplayer games in Spanish for a platform
+        6. Catalog statistics by genre
+        7. Price statistics by platform
+        8. Top rated developers
         9. Return\n"""))
-        if op == 1:
-            print("Search games by genre")
-            pass
-        elif op == 2:
-            print("Search games by platform")
-            pass
-        elif op == 3:
-            print("Top rated games")
-            pass
-        elif op == 4:
-            print("Games by developer")
-            pass
-        elif op == 5:
-            print("Games by age rating")
-            pass
-        elif op == 6:
-            print("Average price per platform")
-            pass
-        elif op == 7:
-            print("Games with multiplayer mode")
-            pass
-        elif op == 8:
-            print("PC games by minimum RAM requirement")
-            pass
-        elif op == 9:
-            break
-        else:
+        except ValueError:
             print("Invalid option")
+            continue
+
+        try:
+            if op == 1:
+                game_id = ask("game_id", "g_0001")
+                print_docs(mq.game_by_id(db, game_id))
+            elif op == 2:
+                genre = ask("genre", "Role-Playing")
+                platform = ask("platform", "PS3")
+                print_docs(mq.top_by_genre_platform(db, genre, platform))
+            elif op == 3:
+                text = ask("title text", "star")
+                print_docs(mq.search_by_title(db, text))
+            elif op == 4:
+                year_from = ask("from year", "2008")
+                year_to = ask("to year", "2012")
+                ratings = ask("age ratings (separated by comma)", "E,E10+")
+                print_docs(mq.releases_by_period(db, year_from, year_to, ratings))
+            elif op == 5:
+                platform = ask("platform", "PS3")
+                print_docs(mq.multiplayer_spanish(db, platform))
+            elif op == 6:
+                print_docs(mq.genre_stats(db))
+            elif op == 7:
+                year_from = ask("from year", "2010")
+                print_docs(mq.prices_by_platform(db, year_from))
+            elif op == 8:
+                print_docs(mq.top_developers(db))
+            elif op == 9:
+                break
+            else:
+                print("Invalid option")
+        except ValueError:
+            # pasa cuando el año no es un numero
+            print("valor incorrecto\n")
 
 
 def dgraph_menu(client):
@@ -202,10 +238,11 @@ def main():
     #     cassandra_session = connect_cassandra()
     # except Exception as e:
     #     print(f"Error connecting to Cassandra: {e}")
-    # try:
-    #     mongo_db = connect_mongo()
-    # except Exception as e:
-    #     print(f"Error connecting to MongoDB: {e}")
+    mongo_db = None
+    try:
+        mongo_db = connect_mongo()
+    except Exception as e:
+        print(f"Error connecting to MongoDB: {e}")
     while True:
         op = int(input("""Select :
         1. Sessions, activity and achievements
@@ -215,7 +252,7 @@ def main():
         if op == 1:
             cassandra_menu(cassandra_session)
         elif op == 2:
-            mongo_menu()
+            mongo_menu(mongo_db)
         elif op == 3:
             dgraph_menu(client=dgraph_client)
         elif op == 4:
