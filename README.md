@@ -18,6 +18,17 @@ docker run --name cassandra -p 9042:9042 -d cassandra:4.1
 ```
 Cassandra tarda como un minuto en arrancar. Se puede revisar si ya está lista con `docker exec cassandra nodetool status` (debe aparecer `UN`).
 
+### Levantar MongoDB
+```
+docker run --name mongodb -p 27017:27017 -d mongo:7
+```
+La conexión usa `mongodb://localhost:27017` y la base `game_catalog` (se pueden cambiar con las variables `MONGO_URI` y `MONGO_DB`).
+
+### Levantar Dgraph
+```
+docker run --name dgraph -d -p 8080:8080 -p 9080:9080 dgraph/standalone:latest
+```
+
 ### Generar los datos
 Desde la carpeta principal del proyecto:
 ```
@@ -70,6 +81,51 @@ Cada sesión se escribe en las 4 tablas de sesiones (desnormalización) y los to
 
 En el menú cada consulta sugiere un valor de ejemplo que sí existe en la base. Basta con presionar Enter para usarlo.
 
+
+## MongoDB
+Todo lo de MongoDB está en la carpeta `mongo/`:
+- `populate_mongo.py`: arma los documentos a partir de `data/games.json`, los inserta en la colección `games` y crea los índices.
+- `indexes.py`: los 6 índices de la colección.
+- `queries.py`: las 8 consultas, una función por requerimiento.
+- `explain.py`: compara cada consulta con su índice contra un recorrido completo (`python -m mongo.explain`).
+
+Toda la información del catálogo vive en una sola colección, `games`, con plataformas, precios, géneros, idiomas y modos de juego embebidos, así que ninguna consulta necesita joins. Solo los juegos de PC llevan `system_requirements`.
+
+| Opción | Consulta | Técnica | Índice |
+|---|---|---|---|
+| 1 | Ficha completa de un videojuego | findOne | `game_id` (único) |
+| 2 | Mejores 20 por género y plataforma | find + sort + limit | `genres, average_rating` |
+| 3 | Búsqueda de juegos por título | `$text` | `title` (texto) |
+| 4 | Lanzamientos de un periodo por clasificación | rango de fechas + `$in` | `age_rating, release_date` |
+| 5 | Multijugador en español para una plataforma | filtros sobre arreglos | `platforms.name` |
+| 6 | Estadísticas del catálogo por género | agregación | ninguno (recorre todo el catálogo) |
+| 7 | Precios por plataforma | agregación | `release_date` |
+| 8 | Desarrolladoras mejor calificadas | agregación | ninguno (recorre todo el catálogo) |
+
+En la consulta 7 el `$match` va primero para que use el índice antes del `$unwind`. En la 8 el `$match` va después del `$group` porque `total_games` apenas existe ya agrupado.
+
+La búsqueda por título usa un índice de texto, así que encuentra palabras completas sin importar mayúsculas (por ejemplo `star`), no pedazos de palabra.
+
+## Dgraph
+La carpeta `dgraph/` incluye:
+- `populate.py`: inserta todos los nodos con sus aristas con los datos de la carpeta `/data`.
+- `dgraph_schema.py`: contiene la definición del schema y funciones auxiliares para insertar nodos y aristas.
+- `dgraph_queries.py`: contiene la implementación de las 8 consultas.
+- `drop_schema.py`: módulo auxiliar para eliminar el schema de la app.
+- `ui_queries.py`: hace las consultas funcionales desde la interfaz gráfica.
+
+Se utilizan 4 tipos de nodos (User, Game, Developer, Genre) y 6 tipos de aristas (played, follows, belongs_to_genre, developed_by, similar_to, favorite_genres) para representar todas las relaciones que crean las actividades de los usuarios en la plataforma y hacer recomendaciones basadas en ellas.
+
+|    Opción | Consulta                                                 | Recorrido                                                                                           |   |   |   |
+|-----------|----------------------------------------------------------|-----------------------------------------------------------------------------------------------------|---|---|---|
+| 1         | Juegos que les gustan a las personas que sigo            | User -> follows -> User ->  played[favorite] -> Game                                                |   |   |   |
+| 2         | Juegos similares a uno dado                              | Game -> similar_to -> Game                                                                          |   |   |   |
+| 3         |   Recomendaciones por géneros favoritos                  | User -> played -> Game ->  belongs_to_genre -> Genre  <- ~belongs_to_genre -> Game                  |   |   |   |
+| 4         | Sugerencias de personas a seguir                         | User -> follows -> User (count played)                                                              |   |   |   |
+| 5         |  Quienes jugaron esto también jugaron                    | Game -> ~played -> User -> played ->  Game                                                          |   |   |   |
+| 6         |  Géneros no jugados con respaldo de personas que sigo    | User -> follows -> User ->  favorite_geres -> Genre <-  belongs_to_genre -> Game                    |   |   |   |
+| 7         |   Más juegos de desarrolladores que le gustan al usuario | User -> played[rating] -> Game ->  developed_by -> Developer  <- ~developed_by -> Developer -> Game |   |   |   |
+| 8         | Personas que sigo y juegan un juego                      | User -> follows -> User -> played ->  Game                                                          |   |   |   |
 
 ## Cómo agregar consultas a la interfaz
 La interfaz no hay que tocarla. Cada base tiene un archivo con la lista de sus 8 consultas:
