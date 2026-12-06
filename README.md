@@ -116,16 +116,16 @@ La carpeta `dgraph/` incluye:
 
 Se utilizan 4 tipos de nodos (User, Game, Developer, Genre) y 6 tipos de aristas (played, follows, belongs_to_genre, developed_by, similar_to, favorite_genres) para representar todas las relaciones que crean las actividades de los usuarios en la plataforma y hacer recomendaciones basadas en ellas.
 
-|    Opción | Consulta                                                 | Recorrido                                                                                           |   |   |   |
-|-----------|----------------------------------------------------------|-----------------------------------------------------------------------------------------------------|---|---|---|
-| 1         | Juegos que les gustan a las personas que sigo            | User -> follows -> User ->  played[favorite] -> Game                                                |   |   |   |
-| 2         | Juegos similares a uno dado                              | Game -> similar_to -> Game                                                                          |   |   |   |
-| 3         |   Recomendaciones por géneros favoritos                  | User -> played -> Game ->  belongs_to_genre -> Genre  <- ~belongs_to_genre -> Game                  |   |   |   |
-| 4         | Sugerencias de personas a seguir                         | User -> follows -> User (count played)                                                              |   |   |   |
-| 5         |  Quienes jugaron esto también jugaron                    | Game -> ~played -> User -> played ->  Game                                                          |   |   |   |
-| 6         |  Géneros no jugados con respaldo de personas que sigo    | User -> follows -> User ->  favorite_geres -> Genre <-  belongs_to_genre -> Game                    |   |   |   |
-| 7         |   Más juegos de desarrolladores que le gustan al usuario | User -> played[rating] -> Game ->  developed_by -> Developer  <- ~developed_by -> Developer -> Game |   |   |   |
-| 8         | Personas que sigo y juegan un juego                      | User -> follows -> User -> played ->  Game                                                          |   |   |   |
+|    Opción | Consulta                                                 | Recorrido                                                                                           |
+|-----------|----------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| 1         | Juegos que les gustan a las personas que sigo            | User -> follows -> User ->  played[favorite] -> Game                                                |
+| 2         | Juegos similares a uno dado                              | Game -> similar_to -> Game                                                                          |
+| 3         |   Recomendaciones por géneros favoritos                  | User -> played -> Game ->  belongs_to_genre -> Genre  <- ~belongs_to_genre -> Game                  |
+| 4         | Sugerencias de personas a seguir                         | User -> follows -> User (count played)                                                              |
+| 5         |  Quienes jugaron esto también jugaron                    | Game -> ~played -> User -> played ->  Game                                                          |
+| 6         |  Géneros no jugados con respaldo de personas que sigo    | User -> follows -> User ->  favorite_geres -> Genre <-  belongs_to_genre -> Game                    |
+| 7         |   Más juegos de desarrolladores que le gustan al usuario | User -> played[rating] -> Game ->  developed_by -> Developer  <- ~developed_by -> Developer -> Game |
+| 8         | Personas que sigo y juegan un juego                      | User -> follows -> User -> played ->  Game                                                          |
 
 ## Cómo agregar consultas a la interfaz
 La interfaz no hay que tocarla. Cada base tiene un archivo con la lista de sus 8 consultas:
